@@ -24,3 +24,24 @@ sed -i "s/%R/%R ($(TZ='Asia/Shanghai' date +"%Y.%m.%d"))/g" package/base-files/f
 
 # Modify the welcome screen banner for SSH logins
 sed -i "s/%D %V, %C/%D %V, %C (Built on $(TZ='Asia/Shanghai' date +"%Y.%m.%d"))/g" package/base-files/files/etc/banner
+
+#Lock the time zone to Shanghai and configure multiple candidate domestic/commonly used NTP servers
+sed -i "s/timezone='.*'/timezone='CST-8'/g" package/base-files/files/bin/config_generate
+sed -i "s/zonename='.*'/zonename='Asia\/Shanghai'/g" package/base-files/files/bin/config_generate
+
+
+# Add custom NTP servers
+cat << 'EOF' > package/base-files/files/etc/uci-defaults/99-custom-ntp
+uci set system.ntp.enabled='1'
+uci set system.ntp.enable_server='1'
+uci set system.ntp.use_dhcp='1'
+uci delete system.ntp.server 2>/dev/null
+uci add_list system.ntp.server='ntp1.aliyun.com'
+uci add_list system.ntp.server='ntp.tencent.com'
+uci add_list system.ntp.server='ntp.ntsc.ac.cn'
+uci add_list system.ntp.server='time.apple.com'
+uci commit system
+exit 0
+EOF
+chmod +x package/base-files/files/etc/uci-defaults/99-custom-ntp                                                                                         
+                                                                                                                                                                   
