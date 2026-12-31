@@ -44,4 +44,5 @@ uci commit system
 exit 0
 EOF
 chmod +x package/base-files/files/etc/uci-defaults/99-custom-ntp                                                                                         
-                                                                                                                                                                   
+
+sed -i 's/hosts\.getIPHints([^)]*)/{}/g' package/homeproxy/htdocs/luci-static/resources/view/homeproxy/*.js                                                                                                                                                                
