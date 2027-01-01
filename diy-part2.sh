@@ -44,5 +44,6 @@ uci commit system
 exit 0
 EOF
 chmod +x package/base-files/files/etc/uci-defaults/99-custom-ntp                                                                                         
-
-sed -i 's/hosts\.getIPHints([^)]*)/{}/g' package/homeproxy/htdocs/luci-static/resources/view/homeproxy/*.js                                                                                                                                                                
+                                                                                                                                                             
+# 修复 HomeProxy 在新版 LuCI 下的 getIPHints 报错 (#683)
+find feeds/ package/ -path "*homeproxy*/htdocs/luci-static/resources/view/homeproxy/client.js" -exec sed -i 's/hosts = data\[2\]?.hosts/hosts = typeof data[2]?.getIPHints === "function" ? data[2] : data[2]?.hosts/g; s/hosts=data\[2\]?.hosts/hosts=typeof data[2]?.getIPHints==="function"?data[2]:data[2]?.hosts/g' {} +
